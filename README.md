@@ -24,11 +24,13 @@ Add posts to `devlog/posts.json`. `image` and `imageAlt` are optional, and each 
 ```
 
 ## Roadmap
-Add items to `now`, `next` or `later` in `roadmap/roadmap.json`. `text` is optional.
+Add items to `now`, `next` or `later` in `roadmap/roadmap.json`. Each feature and each entry in its optional `options` list needs a unique, permanent URL-safe `id` and a `title`. Keep IDs when moving or renaming ideas so their votes carry over. Feature descriptions go in `text`.
 
-```json
-{ "now": [{ "title": "Feature name", "text": "One sentence about it." }], "next": [], "later": [] }
-```
+Voting uses a separate Cloudflare Worker at votes.whereempiresdie.com. Its SQLite Durable Object stores one vote per idea per anonymous browser cookie. Anyone can toggle multiple ideas independently. Clearing cookies or switching browsers gives a visitor a new identity.
+
+For local voting, run `python3 -m http.server 8000` here and `npx wrangler dev --local` in `roadmap-worker/`. Open http://127.0.0.1:8000/roadmap/. Run `node roadmap-worker/test.mjs` to check the local API.
+
+Deploy the Worker with `npx wrangler deploy` from `roadmap-worker/` before publishing the site to GitHub Pages. Repeat when adding or removing IDs because the Worker imports the roadmap at build time. The contact Worker is independent.
 
 ## Contact form
 The form on the landing page posts to `contact-worker/worker.js`, a Cloudflare Worker named `contact-form` at contact.whereempiresdie.com. It checks the message, runs a Turnstile spam check and emails the support inbox. `support@whereempiresdie.com` is forwarded by Cloudflare Email Routing.

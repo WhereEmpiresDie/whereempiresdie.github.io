@@ -1,0 +1,11 @@
+{
+  "name": "roadmap-votes",
+  "main": "worker.js",
+  "dev": { "host": "127.0.0.1" },
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "votes.whereempiresdie.com", "custom_domain": true }],
+  "workers_dev": false,
+  "durable_objects": { "bindings": [{ "name": "POLL", "class_name": "Poll" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Poll"] }],
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "24900", "simple": { "limit": 60, "period": 60 } }]
+}

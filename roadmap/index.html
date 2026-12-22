@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1f1322">
 <link rel="icon" href="../assets/img/icon.png">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=roadmap2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -27,11 +27,16 @@
   </nav>
 </header>
 <main id="main" class="band page">
-<header><h1>Roadmap</h1><p>Where the game is heading. Plans can change as it gets played.</p></header>
-<div class="stages">
-  <section id="now"><h2>Now</h2><p>Being worked on</p><ul><li class="none">Nothing posted yet.</li></ul></section>
-  <section id="next"><h2>Next</h2><p>Up after that</p><ul><li class="none">Nothing posted yet.</li></ul></section>
-  <section id="later"><h2>Later</h2><p>Ideas we’re considering, with no date</p><ul><li class="none">Nothing posted yet.</li></ul></section>
+<header>
+  <h1>Roadmap</h1>
+  <p>Where the game is heading. Plans can change as we play.</p>
+  <p id="instructions" hidden>Vote for as many ideas as you like, including individual factions. Select a vote again to remove it.</p>
+  <p id="status" role="status">Loading roadmap…</p>
+</header>
+<div class="roadmap-stages">
+  <details id="now"><summary><h2>Now</h2><span>Being worked on</span></summary><ul></ul></details>
+  <details id="next"><summary><h2>Next</h2><span>Up after that</span></summary><ul></ul></details>
+  <details id="later"><summary><h2>Later</h2><span>Ideas we’re considering, with no date</span></summary><ul></ul></details>
 </div>
 </main>
 <footer>
@@ -40,19 +45,6 @@
   <a data-steam="Steam page">Coming to Steam</a>
 </footer>
 <script src="../site.js"></script>
-<script>
-// Items live in roadmap.json under now, next and later. See README.md for the format.
-fetch('roadmap.json', { cache: 'no-cache' }).then(r => r.json()).then(stages => {
-  for (const [id, items] of Object.entries(stages)) {
-    if (!items.length) continue
-    document.querySelector(`#${id} ul`).replaceChildren(...items.map(item => {
-      const li = document.createElement('li'), name = document.createElement('b')
-      name.textContent = item.title
-      li.append(name, item.text || '')
-      return li
-    }))
-  }
-})
-</script>
+<script type="module" src="roadmap.js?v=2"></script>
 </body>
 </html>

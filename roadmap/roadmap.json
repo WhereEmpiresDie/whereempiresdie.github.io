@@ -4,19 +4,41 @@
   "later": [
     {
       "title": "New factions",
-      "text": "We’re thinking about which empires to add to the realm. Rome, Egypt, the Mongols and the Aztecs are the front-runners, but nothing is locked in yet."
+      "text": "Rome, Egypt, the Mongols and the Aztecs are the front-runners to join the realm.",
+      "id": "new-factions",
+      "options": [
+        {
+          "id": "faction-rome",
+          "title": "Rome"
+        },
+        {
+          "id": "faction-egypt",
+          "title": "Egypt"
+        },
+        {
+          "id": "faction-mongols",
+          "title": "Mongols"
+        },
+        {
+          "id": "faction-aztecs",
+          "title": "Aztecs"
+        }
+      ]
     },
     {
       "title": "Horses",
-      "text": "We’re considering horses you can ride across the realm."
+      "text": "We’re considering horses you can ride across the realm.",
+      "id": "horses"
     },
     {
       "title": "Boats and sea battles",
-      "text": "We’d like to take the fighting out onto the water, with boats to sail and enemies to meet at sea."
+      "text": "We’d like to take the fighting out onto the water, with boats to sail and enemies to meet at sea.",
+      "id": "sea-battles"
     },
     {
       "title": "Destructible settlements",
-      "text": "Another idea is big settlements that you can tear down as you fight through them."
+      "text": "Another idea is big settlements that you can tear down as you fight through them.",
+      "id": "destructible-settlements"
     }
   ]
 }
