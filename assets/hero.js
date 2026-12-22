@@ -63,8 +63,8 @@
   function smoke(x, y) {
     for (let i = 0; i < 26; i++) {
       const w = 6 + i * 1.5
-      b.globalAlpha = .34 - i * .012
-      box(x + i * 1.8 - w / 2 + rand() * 5, y - i * 4, w, 3 + rand() * 3, '#38203a')
+      b.globalAlpha = .56 - i * .021
+      box(x + i * 1.8 - w / 2 + rand() * 5, y - i * 4, w, 3 + rand() * 3, '#141315')
     }
     b.globalAlpha = 1
   }
@@ -74,24 +74,34 @@
     W = canvas.width = back.width = Math.ceil(r.width / scale)
     H = canvas.height = back.height = Math.ceil(r.height / scale)
     seed = 7
-    const sky = ['#38203a', '#4d2643', '#6b2f45', '#8f3b45', '#b54a40', '#d9583b', '#ee7e45', '#ffa956', '#ffc36b']
+    const sky = ['#101114', '#19191b', '#222022', '#302322', '#49241e', '#74291a', '#aa371b', '#db5c20', '#f09946']
     const horizon = H * .82
     for (let y = 0; y < H; y += 2) {
       const at = Math.min(y / horizon * (sky.length - 1), sky.length - 1.01), i = Math.floor(at)
       box(0, y, W, 2, sky[i])
       for (let x = (y / 2) % 2 * 2; at - i > .5 && x < W; x += 4) box(x, y, 2, 2, sky[i + 1])
     }
-    const sun = W / 2, sy = H * .67, sr = Math.min(46, W * .2)
-    for (let y = -sr; y < sr; y++) { const w = Math.sqrt(sr * sr - y * y); box(sun - w, sy + y, w * 2, 1, '#ffe3a1') }
-    ridge(H * .74, 5, '#a8434a')
-    const base = H * .8, far = '#5c2a45'
+    const sun = W / 2, sy = H * .67, sr = Math.min(35, W * .16, H * .16)
+    for (let y = -sr; y < sr; y++) { const w = Math.sqrt(sr * sr - y * y); box(sun - w, sy + y, w * 2, 1, '#e35526') }
+    ridge(H * .74, 5, '#63271c')
+    const base = H * .8, far = '#251919'
     // On narrow screens only the pair that fits stands on the horizon.
     const all = [castle, domes, hall, pagoda], n = W < 220 ? 2 : W < 340 ? 3 : 4
     const show = n === 2 ? [castle, pagoda] : n === 3 ? [castle, domes, pagoda] : all
     show.forEach((f, i) => { const x = W * (i + .5) / n - 34; smoke(x + 34, base - 46); f(x, base + 4, far) })
     ridge(H * .81, 4, far)
-    ridge(H * .87, 3, '#38203a')
-    ridge(H * .935, 1.5, '#1f1322')
+    // Fires along the battlements, behind the foreground ridge.
+    for (let x = 0; x < W; x += 12 + Math.floor(rand() * 56)) {
+      const width = 5 + Math.floor(rand() * 18), y = base + rand() * 10
+      for (let i = 0; i < width; i++) {
+        const h = Math.ceil(2 + rand() * Math.min(i, width - i, 6) * 2)
+        box(x + i, y - h, 1, h + 12, '#a63015')
+        box(x + i, y - h / 2, 1, h / 2 + 5, '#ed6722')
+        if (h > 6) box(x + i, y - 2, 1, 4, '#ffb44b')
+      }
+    }
+    ridge(H * .87, 3, '#141315')
+    ridge(H * .935, 1.5, '#101011')
     embers = Array.from({ length: Math.round(W / 6) }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 5 + Math.random() * 14, d: Math.random() * 6 }))
     paint()
   }
@@ -105,7 +115,7 @@
       const x = Math.round(W / 2 + (i - (n - 1) / 2) * gap - 16), y = Math.round(H * .945 - 29)
       if (img.naturalWidth) c.drawImage(img, x, y, 32, 32)
     }
-    c.fillStyle = '#ffd68a'
+    c.fillStyle = '#fb873c'
     for (const e of embers) {
       const y = ((e.y - t * e.v) % H + H) % H
       c.fillRect(Math.round(e.x + Math.sin(t + e.d) * 4), Math.round(y), 1, y > H / 2 ? 2 : 1)
