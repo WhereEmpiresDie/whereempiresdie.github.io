@@ -30,6 +30,11 @@ Add items to `now`, `next` or `later` in `roadmap/roadmap.json`. `text` is optio
 { "now": [{ "title": "Feature name", "text": "One sentence about it." }], "next": [], "later": [] }
 ```
 
+## Contact form
+The form on the landing page posts to `contact-worker/worker.js`, a Cloudflare Worker named `contact-form` at contact.whereempiresdie.com. It checks the message, runs a Turnstile spam check and emails the support inbox. `support@whereempiresdie.com` is forwarded by Cloudflare Email Routing.
+
+Pushing this repo does **not** update the Worker. Deploy changes to it separately in Cloudflare, keeping its bindings: `EMAIL`, `INBOX`, `TURNSTILE_SECRET` and `LIMITER` (3 messages a minute per visitor).
+
 ## Wiki
 `wiki/data.js`, `wiki/rooms/` and `assets/img/classes/` are generated from the game, so don't edit them by hand. To refresh them after a balance or content change:
 
