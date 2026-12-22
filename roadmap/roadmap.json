@@ -1,5 +1,22 @@
 {
   "now": [],
   "next": [],
-  "later": []
+  "later": [
+    {
+      "title": "New factions",
+      "text": "We’re thinking about which empires to add to the realm. Rome, Egypt, the Mongols and the Aztecs are the front-runners, but nothing is locked in yet."
+    },
+    {
+      "title": "Horses",
+      "text": "We’re considering horses you can ride across the realm."
+    },
+    {
+      "title": "Boats and sea battles",
+      "text": "We’d like to take the fighting out onto the water, with boats to sail and enemies to meet at sea."
+    },
+    {
+      "title": "Destructible settlements",
+      "text": "Another idea is big settlements that you can tear down as you fight through them."
+    }
+  ]
 }
