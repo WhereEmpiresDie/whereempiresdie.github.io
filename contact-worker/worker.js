@@ -1,6 +1,8 @@
 // Receives the contact form on whereempiresdie.com and emails it to the support inbox.
 // Runs as the Cloudflare Worker "contact-form" at contact.whereempiresdie.com.
 // The inbox address and the Turnstile secret are Worker bindings, so neither is in this public repo.
+import { email } from './support.js'
+
 const ORIGINS = ['https://whereempiresdie.com']
 const TOPICS = { bug: 'Bug report', feature: 'Feature idea', feedback: 'Feedback', account: 'Account help', press: 'Press or business', other: 'Other' }
 const MAX_BODY = 20000
@@ -8,6 +10,7 @@ const MAX_BODY = 20000
 const oneLine = s => s.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').trim()
 
 export default {
+  email,
   async fetch(request, env) {
     const origin = request.headers.get('Origin')
     const allowed = ORIGINS.includes(origin)

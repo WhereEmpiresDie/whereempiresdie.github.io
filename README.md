@@ -31,7 +31,7 @@ Add items to `now`, `next` or `later` in `roadmap/roadmap.json`. `text` is optio
 ```
 
 ## Contact form
-The form on the landing page posts to `contact-worker/worker.js`, a Cloudflare Worker named `contact-form` at contact.whereempiresdie.com. It checks the message, runs a Turnstile spam check and emails the support inbox. `support@whereempiresdie.com` is forwarded by Cloudflare Email Routing.
+The form on the landing page posts to `contact-worker/worker.js`, a Cloudflare Worker named `contact-form` at contact.whereempiresdie.com. It checks the message, runs a Turnstile spam check and emails the support inbox. Mail to `support@whereempiresdie.com` goes through the same Worker (`support.js`), which passes it on as coming from that address, with the sender's name shown and Reply-To set to them. If that fails, it forwards the original.
 
 Pushing this repo does **not** update the Worker. Deploy changes to it separately in Cloudflare, keeping its bindings: `EMAIL`, `INBOX`, `TURNSTILE_SECRET` and `LIMITER` (3 messages a minute per visitor).
 
