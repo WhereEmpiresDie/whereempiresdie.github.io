@@ -1,6 +1,6 @@
 # Where Empires Die website
 
-The public site: home page, devlog, roadmap and wiki. Plain HTML, CSS and JavaScript with no build step, made for GitHub Pages.
+The public site at https://whereempiresdie.com: home page, devlog, roadmap and wiki. Plain HTML, CSS and JavaScript with no build step, made for GitHub Pages.
 
 Preview it with `python3 -m http.server 8000` and open http://localhost:8000.
 
