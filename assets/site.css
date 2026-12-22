@@ -46,8 +46,14 @@ a.btn[href]:hover{background:#ffd894;color:var(--ink)}
   --night:#101011;--plum:#1b1919;--dusk:#311716;--ember:#70241c;--glow:#efac69;
   --paper:#e3d7bf;--ink:#160f0e;--soft:#c1b5a7;
 }
+.home .band{position:relative;isolation:isolate}
+.home .band::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  --fade:clamp(56px,7vw,104px);
+  background:linear-gradient(var(--night),transparent var(--fade),transparent calc(100% - var(--fade)),var(--night));
+}
+.home .hero canvas{mask-image:linear-gradient(#000 95%,transparent)}
 .home .btn:not([href]){background:#872b20;color:#fff1d7;box-shadow:inset 0 1px #bd553a,inset 0 -4px #4b1511}
-.home .death{background:#211d1b;color:var(--paper)}
 .home .death dt{border-color:#a13b2c}
 .home .death .kept dt{border-color:#aa8960}
 .home .contact :is(input,select,textarea){border-color:#756358}
@@ -75,7 +81,18 @@ a.btn[href]:hover{background:#ffd894;color:var(--ink)}
 .roster img{width:96px;margin:0 auto 10px}
 .roster b{display:block;line-height:1.2}
 .roster small{font-size:16px;color:var(--soft)}
-.death{background:var(--paper);color:var(--ink)}
+.death{
+  background:linear-gradient(110deg,#141212,#261612 55%,#170f0e);
+}
+.death::before{
+  content:"";position:absolute;z-index:-1;inset:0 0 0 auto;
+  width:min(63%,940px);right:max(0px,50% - 900px);
+  background:
+    linear-gradient(90deg,#1c1412 0%,rgba(28,20,18,.88) 16%,transparent 48%),
+    url(img/grave.webp) 43% top / cover no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 18%,#000 90%,transparent);
+}
+.death>div{display:grid;gap:20px;max-width:48%}
 .death dl{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:0}
 .death dt{font:700 28px/1.1 var(--head);margin-bottom:10px;padding-top:14px;border-top:4px solid var(--ink)}
 .death dd{margin:0;font-size:19px}
@@ -125,6 +142,13 @@ footer p{margin-right:auto}
 footer a{color:var(--soft);padding-block:8px}
 
 @media(max-width:900px){
+  .death{padding-bottom:64vw}
+  .death>div{max-width:none}
+  .death::before{
+    inset:auto 0 0;width:100%;aspect-ratio:3/2;
+    background:url(img/grave.webp) center / cover;
+    mask-image:linear-gradient(transparent,#000 32%);
+  }
   .split,.end .split{grid-template-columns:minmax(0,1fr)}
   .roster{grid-template-columns:repeat(4,minmax(0,1fr))}
   .stages{grid-template-columns:minmax(0,1fr)}.stages section{min-height:0}
