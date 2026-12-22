@@ -1,0 +1,42 @@
+# Where Empires Die website
+
+The public site: home page, devlog, roadmap and wiki. Plain HTML, CSS and JavaScript with no build step, made for GitHub Pages.
+
+Preview it with `python3 -m http.server 8000` and open http://localhost:8000.
+
+## Steam link
+Paste the store link into `steam` in `site.js`. Every "Coming to Steam" label becomes a working button.
+
+## Devlog
+Add posts to `devlog/posts.json`. `image` and `imageAlt` are optional, and each string in `body` is a paragraph.
+
+```json
+[
+  {
+    "id": "first-post",
+    "date": "2027-01-15",
+    "title": "First post",
+    "image": "../assets/img/play.webp",
+    "imageAlt": "What the picture shows",
+    "body": ["First paragraph.", "Second paragraph."]
+  }
+]
+```
+
+## Roadmap
+Add items to `now`, `next` or `later` in `roadmap/roadmap.json`. `text` is optional.
+
+```json
+{ "now": [{ "title": "Feature name", "text": "One sentence about it." }], "next": [], "later": [] }
+```
+
+## Wiki
+`wiki/data.js`, `wiki/rooms/` and `assets/img/classes/` are generated from the game, so don't edit them by hand. To refresh them after a balance or content change:
+
+1. In the game repo: `godot --headless --path . --script tools/wiki/build.gd`
+2. Here: `node tools/sync-wiki.mjs <game repo>/docs/Where-Empires-Die.html`
+
+`wiki/index.html` is the wiki's page and code. It started as `tools/wiki/template.html` in the game repo and is now maintained here.
+
+## Fonts
+Jacquard 24, Alegreya and Alegreya Sans, all under the SIL Open Font License 1.1.

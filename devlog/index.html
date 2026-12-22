@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Devlog · Where Empires Die</title>
+<meta name="description" content="What changed in the game, and why.">
+<meta property="og:title" content="Devlog · Where Empires Die">
+<meta property="og:description" content="What changed in the game, and why.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://whereempiresdie.github.io/devlog/">
+<meta property="og:image" content="https://whereempiresdie.github.io/assets/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f1322">
+<link rel="icon" href="../assets/img/icon.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="mark" href="../"><img src="../assets/img/icon.png" alt="" width="36" height="36">Where Empires Die</a>
+  <nav aria-label="Site">
+    <a href="../devlog/" aria-current=page>Devlog</a>
+    <a href="../roadmap/">Roadmap</a>
+    <a href="../wiki/">Wiki</a>
+  </nav>
+</header>
+<main id="main" class="band page">
+<header><h1>Devlog</h1><p>What changed in the game, and why.</p></header>
+<div class="posts" id="posts">
+  <div class="empty"><img src="../assets/img/classes/capsarius.png" alt="" width="112" height="112"><div><h2>No entries yet</h2><p>Posts will appear here. For now, the <a href="../wiki/">wiki</a> covers everything in the current build.</p></div></div>
+</div>
+</main>
+<footer>
+  <p>Where Empires Die is in development.</p>
+  <a href="../devlog/">Devlog</a><a href="../roadmap/">Roadmap</a><a href="../wiki/">Wiki</a>
+  <a data-steam="Steam page">Coming to Steam</a>
+</footer>
+<script src="../site.js"></script>
+<script>
+// Posts live in posts.json, newest first by date. See README.md for the format.
+fetch('posts.json', { cache: 'no-cache' }).then(r => r.json()).then(posts => {
+  if (!posts.length) return
+  const make = (tag, props) => Object.assign(document.createElement(tag), props)
+  document.querySelector('#posts').replaceChildren(...posts.sort((a, b) => b.date.localeCompare(a.date)).map(post => {
+    const article = make('article', { id: post.id }), title = make('h2')
+    const [y, m, d] = post.date.split('-').map(Number)
+    title.append(make('a', { href: '#' + post.id, textContent: post.title }))
+    article.append(title, make('time', { dateTime: post.date, textContent: new Date(y, m - 1, d).toLocaleDateString('en', { dateStyle: 'long' }) }))
+    if (post.image) article.append(make('img', { src: post.image, alt: post.imageAlt || '' }))
+    article.append(...post.body.map(text => make('p', { textContent: text })))
+    return article
+  }))
+  if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()
+})
+</script>
+</body>
+</html>
