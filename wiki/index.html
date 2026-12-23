@@ -43,7 +43,7 @@ header,aside{background:var(--night)}.site{display:flex;gap:4px;margin-left:auto
 <header><div class="bar"><button id="menu" aria-label="Navigation">☰</button><a class="brand" href="../" aria-label="Where Empires Die home page"><img src="../assets/img/icon.png" alt="" width="36" height="36">Where Empires Die <small>Wiki</small></a>
 <div class="site"><a href="../devlog/">Devlog</a><a href="../roadmap/">Roadmap</a><a href="../#contact">Contact</a></div><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input type="search" placeholder="Search the wiki…" aria-label="Search the wiki"><kbd>/</kbd></label></div></header>
 <div class="layout"><aside><nav></nav></aside><details id="related" hidden><summary class="tag"></summary><nav></nav></details><main></main></div>
-<script src="data.js"></script>
+<script src="data.js?v=16"></script>
 <script>
 const {classes:C,items:I,enemies:E,regions:R,dungeons:D,pets:P,quests:Q,art:A}=db
 const entries=Object.entries, vals=Object.values, keys=Object.keys, unique=a=>[...new Set(a)],join=(a,f)=>a.map(f).join(''),pct=n=>+(n*100).toFixed(4)+'%',cap=s=>s[0].toUpperCase()+s.slice(1).replaceAll('_',' ')
@@ -103,7 +103,7 @@ function card(k,id){
  let o=data[k][id],sub=''
  switch(k){
  case 'items':sub=o.lines[1];break
- case 'classes':sub=o.role;break
+ case 'classes':sub=o.role+' · '+I[o.start[1]].type_label;break
  case 'regions':sub=o.subtitle;break
  case 'dungeons':sub=(o.siege?'Siege · ':'')+skulls(o)+' · '+o.size+' rooms · '+E[o.boss].name;break
  case 'pets':sub=db.rarities[o.tier].name+' '+db.families[o.family].name;break
@@ -123,28 +123,35 @@ function bossRows(ids){return rows(join(ids,id=>{
 }))}
 const routes={front:'Choose the Ashen Front at the Realm Gate.',north:'Choose the North at the Realm Gate.',levant:'Choose the Levant at the Realm Gate.',japan:'Choose Japan at the Realm Gate.'}
 function home(){
- return `<section class="hero"><canvas data-scene="hero"></canvas><div class="tag">◆ &nbsp; Field guide</div><h1>Where Empires Die</h1><p>Choose a class, trace a relic to its boss, or find the portal to your next dungeon.</p><a href="#quests" class="more">Start the quest guide →</a><div class="party">${join(keys(C).slice(0,4),id=>`<img alt="" src="${A[id+'_side']}">`)}</div></section>`+
+ return `<section class="hero"><canvas data-scene="hero"></canvas><div class="tag">◆ &nbsp; Field guide</div><h1>Where Empires Die</h1><p>Pick a class, hunt down a relic, or plan your next dungeon raid.</p><a href="#quests" class="more">Start the quest guide →</a><div class="party">${join(keys(C).slice(0,4),id=>`<img alt="" src="${A[id+'_side']}">`)}</div></section>`+
  heading('Playable classes','classes')+grid(keys(C),(id,i)=>`<a class="card heroClass" style="--tint:${['#33402f','#51281f','#2f3a3d','#4a3520'][i%4]}" href="#classes/${id}">${pic(C[id].pic,76)}<b>${C[id].name}</b><small>${C[id].start.slice(0,2).map(s=>I[s].type_label).join(" · ")}</small></a>`,'four')+
  heading('Regions','regions')+grid(regions,r=>`<a class="place" href="#regions/${r}"><canvas data-scene="${r}"></canvas><span><b>${R[r].name}</b><small>6 biomes · ${byRegion(r).filter(d=>!D[d].siege).length} dungeons · 1 siege</small></span>${pic(R[r].pic,95)}</a>`,regions.length===4?'two':'three')+
  heading('Siege bosses & relics','bosses')+bossRows(lists.dungeons.filter(d=>D[d].siege).map(d=>D[d].boss))+heading('Relic equipment','items/relic')+cards('items',regions.flatMap(r=>keys(I).filter(i=>i.startsWith(r+'_relic')).slice(0,2)))
 }
 const banner=(o,tag,body='')=>`<div class="panel">${pic(o.pic,94)}${projectile(o.weapon)}<div class="grow"><div class="tag">${tag}</div><h1>${o.name}</h1>${body}</div></div>`
+// The ability in words, then what each tier of its item does.
+function abilityInfo(c){
+ const type=c.slots[1],tiers=keys(I).filter(i=>new RegExp('^'+type+'_t\\d+$').test(i))
+ return heading('Ability · '+I[c.start[1]].type_label)+'<p>'+c.ability+'</p>'+
+ rows(join(tiers,i=>row('<b>T'+I[i].tier+'</b>'+link('items',i)+'<span class="grow">'+abilityLines(I[i]).join(' · ')+'</span>')))
+}
+const abilityLines=o=>o.lines.slice(2,1+o.lines.findIndex(l=>l.startsWith('MP cost')))
 function hero(c){
- return banner(c,c.role,'<p>'+c.desc+' '+c.access+'.</p>')+heading('Starting equipment')+cards('items',c.start.filter(Boolean))+
- '<p>'+I[c.start[1]].lines.slice(2,4).join(' · ')+'</p>'+stats({'Dash distance':c.dash.distance/16+' tiles','Dash cooldown':c.dash.cooldown+' s','Level cap':20})+
+ return banner(c,c.role,'<p>'+c.desc+'</p><p><b>Unlock:</b> '+c.access+'.</p>')+heading('Starting equipment')+cards('items',c.start.filter(Boolean))+
+ abilityInfo(c)+heading('Dash and level')+stats({'Dash distance':c.dash.distance/16+' tiles','Dash cooldown':c.dash.cooldown+' s','Level cap':20})+
  heading('Base stats → maximum')+stats(Object.fromEntries(entries(c.base).map(([k,v])=>[k.toUpperCase(),v+' → '+c.max[k]])))+
- join(c.slots,s=>heading(cap(s))+cards('items',keys(I).filter(i=>I[i].slot===s)))
+ join(c.slots,s=>heading(I[keys(I).find(i=>I[i].slot===s)].category==='ability'?I[c.start[1]].type_label+' items':cap(s))+cards('items',keys(I).filter(i=>I[i].slot===s)))
 }
 function region(r){
  let o=R[r]
  return banner(o,o.subtitle,'<p>'+routes[r]+'</p>')+heading('Dungeons & siege')+cards('dungeons',byRegion(r))+heading('Region bosses')+
- '<p>Follow the arrow to a boss near your level. Red warns of a harder encounter. Bosses return after 75 seconds. Boss kills in every region add to World Collapse. At 100 points, the four siege gates open in the Ash Caldera.</p>'+bossRows(o.events.map(s=>s.enemy))+
+ '<p>Follow the arrow to a boss near your level. Red warns of a harder encounter. Bosses return after 75 seconds. Every boss you kill, in any region, pushes the world closer to World Collapse. When it fills, four siege gates open in the Ash Caldera.</p>'+bossRows(o.events.map(s=>s.enemy))+
  heading('Biomes from edge to center')+join(o.biomes,(b,i)=>'<h3>'+(i+1)+' · '+b.name+'</h3><p>'+unique((b.subs||[]).map(s=>s.name)).join(' · ')+'</p>'+cards('enemies',b.pool))
 }
 function dungeon(id){
  let d=D[id]
  return banner(d,d.siege?'Siege':'Dungeon',link('regions',d.region))+heading('Entrance')+
- (d.siege?'<p>At 100 World Collapse, siege gates open in the Ash Caldera. Each victory awards 25 Ash. Win all four sieges to face their commanders together.</p>':'<p>These enemies can open a portal for 45 seconds. Each percentage is the chance per kill.</p>'+rows(join(keys(E).filter(i=>E[i].dungeon_drop?.dungeon===id),i=>row(link(group(i),i)+'<b class="end gold">'+pct(E[i].dungeon_drop.chance)+'</b>'))))+
+ (d.siege?'<p>When World Collapse fills, the siege gates open in the Ash Caldera. Each victory awards 25 Ash. Win all four sieges to face their commanders together.</p>':'<p>Defeat these enemies for a chance to open the portal. Be quick, it closes after 45 seconds.</p>'+rows(join(keys(E).filter(i=>E[i].dungeon_drop?.dungeon===id),i=>row(link(group(i),i)+'<b class="end gold">'+pct(E[i].dungeon_drop.chance)+'</b>'))))+
  '<p>Use the entrance or the boss exit to resume the region. Press R to abandon the expedition and return to the Archives.</p>'+
  stats({Difficulty:skulls(d),Rooms:d.size,'Spawns per combat room':(d.per_room||[3,6]).join('–'),'Treasure rooms':span(d.counts.vault),'Ambush rooms':span(d.counts.ambush)})+
  heading('Goal · '+d.goal[0])+'<p>'+d.goal[1]+'</p>'+rows(join(d.goal[2]||[],([name,task,prize])=>row('<b>'+name+'</b><span class="grow">'+task+'</span><span class="gold">'+prize+'</span>')))+
@@ -183,8 +190,9 @@ function item(id){
  }).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])
  return banner(o,o.lines[1],'<p>'+o.lines.slice(2,-1).join('<br>')+'</p>')+heading('Item details')+
  stats({'Feed power':o.feed,'Trade value':o.value,'Bag color':cap(bagOf(o))})+
+ (o.category==='ability'&&users.length?heading('How it works')+'<p>'+C[users[0]].ability+'</p>':'')+
  (users.length?heading('Usable by')+cards('classes',users):'')+
- heading('Dropped by')+(sources.length?'<p>Chance of at least one copy per kill, including shared pools, repeated rolls and dungeon bonuses. Values are rounded.</p>'+rows(join(sources,([i,p])=>row(link(group(i),i)+'<span class="muted">'+place(E[i])+'</span><b class="end gold">'+pct(p)+'</b>'))):'<p>No active enemy or dungeon drop table lists this item.</p>')
+ heading('Dropped by')+(sources.length?'<p>Your chance of finding it on each kill.</p>'+rows(join(sources,([i,p])=>row(link(group(i),i)+'<span class="muted">'+place(E[i])+'</span><b class="end gold">'+pct(p)+'</b>'))):'<p>No enemy drops this item.</p>')
 }
 function loot(k){
  return rows(join(db.loot[k]||[],a=>{
@@ -204,21 +212,21 @@ function enemy(id){
  '<p>At '+e.phases.slice(0,-1).map(p=>pct(p.above)).join(' and ')+' HP, the boss clears the arena and pauses for a moment. Use the opening to reposition or attack.</p>':'')+
  (drop?heading('Portal')+rows(row(link('dungeons',drop.dungeon)+'<b class="gold end">'+pct(drop.chance)+'</b>')):'')+
  (relics(e).length?heading('Relics')+cards('items',relics(e)):'')+
- (e.loot?heading('Drops')+'<p>Each row rolls independently. Random gear rolls a tier, then chooses a slot and equipment family with equal odds. Select an item for its total chance per kill.</p>'+loot(e.loot)+(e.bonus?heading('Dungeon completion rolls')+loot(e.bonus):'')+(e.level&&fallback(e)>0?'<p>An empty roll gives a Healing Draught instead ('+pct(fallback(e))+').</p>':''):'')+
+ (e.loot?heading('Drops')+'<p>Each row is a separate chance at loot. Select an item to see everywhere it drops.</p>'+loot(e.loot)+(e.bonus?heading('Dungeon completion rolls')+loot(e.bonus):'')+(e.level&&fallback(e)>0?'<p>An empty roll gives a Healing Draught instead ('+pct(fallback(e))+').</p>':''):'')+
  (e.dummy||e.guide?'':heading('Attack patterns')+join(attacks(e),(p,i)=>(e.phases?'<h3>Phase '+(i+1)+' · '+(i?pct(e.phases[i-1].above):'100%')+' to '+pct(p.above)+' HP</h3>':'')+rows(join(p.attacks,a=>row('<b>'+cap(a.pattern)+'</b><span class="grow">'+(a.enemy?a.count+' × '+link(group(a.enemy),a.enemy):a.count+' × '+a.damage+' damage · '+ +(a.range/16).toFixed(2)+' tiles')+'</span><span class="muted">'+a.cooldown+' s cooldown</span>')))))
 }
 function pet(o){
  return banner(o,db.rarities[o.tier].name+' '+db.families[o.family].name)+heading('Abilities')+rows(join(keys(db.skills),a=>row('<b>'+db.skills[a].name+'</b>'+db.skills[a].desc)))+petIntro()
 }
-function petIntro(){return '<p>Buy a home at the Real Estate Office in the Archives. Press H in town and build a Pet Yard on the west plot for 150 Ash. The keeper offers one free Common hatch. Feed spare gear for XP. Every meal costs Ash, more at higher tiers and levels.</p><p>Every pet hatches with its own random abilities from the same set, in a random order, and each tier unlocks its next one. Fuse a pet into another of the same family and tier to raise that one a tier. It grows into a new animal of that tier and keeps its name and its own abilities, their levels become the average of the two pets, and its next ability starts at level 1. The other pet is used up. A pet never acts above level 10 plus 4 per hero level. Any pet can wear any pet skin you own, or the look of any species you have hatched.</p>'+stats(Object.fromEntries(db.rarities.map(o=>[o.name,'Lv '+o.max_level])))}
+function petIntro(){return '<p>Buy a home at the Real Estate Office in the Archives. Press H in town and build a Pet Yard on the west plot for 150 Ash. The keeper offers one free Common hatch. Feed spare gear for XP. Every meal costs Ash, more at higher tiers and levels.</p><p>No two pets are quite alike. Each hatches with its own random abilities and unlocks another at every tier. Fuse two pets of the same family and tier, and one grows into a new, stronger animal. It keeps its name and abilities, their levels become the average of the two, and the other pet is used up.</p><p>Pets grow with you: one can act at up to level 10, plus 4 for each of your hero’s levels. Dress yours in any pet skin you own, or as any species you have hatched.</p>'+stats(Object.fromEntries(db.rarities.map(o=>[o.name,'Lv '+o.max_level])))}
 function quest(id){
  let q=Q[id],n=keys(Q).indexOf(id)
  return banner({name:q.title,pic:A.coin},'Quest '+(n+1),'<p>'+q.text+'</p>')+'<p>'+q.hint+(q.ash?' · Reward '+q.ash+' Ash':'')+'</p>'+(R[q.target]?link('regions',q.target):'')+heading('Quest journal')+cards('quests',keys(Q))
 }
 function graves(){
- return '<div class="tag">Field guide</div><h1>Graves</h1><p>A hero who falls outside a safe area leaves a grave there. Its tier depends on level and permanently maxed stats, not gear bonuses.</p>'+
+ return '<div class="tag">Field guide</div><h1>Graves</h1><p>A hero who falls outside a safe area leaves a grave there. The greater the hero, the grander the grave.</p>'+
  rows(join([['Wooden marker','Below level 20',2],['Headstone','Level 20 · 0–2 of 8 stats maxed',5],['Carved stone','Level 20 · 3–5 stats maxed',10],['Hero’s statue','Level 20 · 6–7 stats maxed',20],['Monument','Level 20 · all 8 stats maxed',60]],([name,need,min])=>row('<b>'+name+'</b><span class="muted grow">'+need+'</span><b class="end gold">'+min+' min</b>')))+
- '<p>Stand at a grave to read the hero’s name, class, level, killer and gear. Graves hold no loot and block nothing. Dungeon graves disappear when the dungeon closes.</p>'+
+ '<p>Stand at a grave to read the hero’s name, class, level, killer and gear. Graves in a dungeon disappear when it closes.</p>'+
  heading('Hall of the Fallen')+'<p>Build it on the east plot of your estate for 100 Ash. The graves of your 12 greatest heroes stand there permanently, ordered by tier, then fame. Press G at the notice to page through every hero you have lost.</p>'+cards('quests',['R1'])
 }
 const paths={home:'M3 11L12 3L21 11V21H15V14H9V21H3Z',classes:'M4 20V18Q4 13 12 13Q20 13 20 18V20ZM16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7',items:'M3 9L12 4L21 9V20H3ZM3 12H21M10 12V15H14V12',pets:'M6 17Q12 5 18 17Q21 23 12 20Q3 23 6 17M4 9V11M9 5V7M15 5V7M20 9V11',regions:'M2 6L9 3L15 6L22 3V18L15 21L9 18L2 21ZM9 3V18M15 6V21',dungeons:'M3 21V11A9 9 0 0 1 21 11V21H16V11A4 4 0 0 0 8 11V21ZM3 12H8M16 12H21M12 2V7',bosses:'M8 21V17A8 8 0 1 1 16 17V21ZM8 10V12M16 10V12M12 18V21',enemies:'M3 3L7 4L19 16L16 19L4 7ZM14 20L20 14M17 17L21 21M3 21L10 14M14 10L21 3M4 14L10 20',quests:'M5 3H20V21H5Q2 21 3 18V6Q3 3 5 3M3 18H20M8 8H16M8 12H14',graves:'M6 21V10A6 6 0 0 1 18 10V21M3 21H21M12 8V15M9.5 10.5H14.5'}
@@ -238,7 +246,17 @@ function index(k,f='',slot='',type=''){
  filters=['weapon','ability','armor','ring','consumable','pet_crate','relic']
  before='<p>Weapon and armor tiers run from T0 to T10. Abilities and rings reach T5. The best item sets the bag color.</p><div class="flex">'+join(['brown','purple','basket','cyan','blue','green','white'],s=>pic(A['bag_'+s],32)+cap(s))+'</div>'
  if(f)ids=ids.filter(i=>f==='relic'?I[i].tier===11:I[i].category===f)
- if(f==='weapon'){
+ if(f==='ability'){
+  const options=entries(C).map(([id,c])=>[id,c.name])
+  if(!Object.hasOwn(C,slot))slot=''
+  extra=filterBar('Ability class','items/ability',[['','All classes'],...options],slot)
+  if(slot)ids=ids.filter(i=>I[i].slot===C[slot].slots[1])
+ }else if(f==='armor'){
+  const types=entries(Object.fromEntries(ids.map(i=>[I[i].slot,I[i].type_label])))
+  if(!types.some(([id])=>id===slot))slot=''
+  extra=filterBar('Armor type','items/armor',[['','All types'],...types],slot)
+  if(slot)ids=ids.filter(i=>I[i].slot===slot)
+ }else if(f==='weapon'){
   const groups=unique(ids.map(i=>I[i].slot))
   if(!groups.includes(slot))slot=''
   extra=filterBar('Weapon users','items/weapon',[['','All weapons'],...groups.map(s=>[s,weaponGroups[s]||cap(s)])],slot)
@@ -256,11 +274,11 @@ function index(k,f='',slot='',type=''){
  }else if(['dungeons','bosses','enemies'].includes(k)){
  filters=regions
  if(f)ids=ids.filter(i=>data[k][i].region===f)
- if(k==='dungeons')before='<p>Every dungeon has its own goal or trick on the way to its boss. More skulls mean a harder dungeon. Omens, treasure rooms and mastery are explained below the list.</p>'
- if(k==='bosses')before='<p>Choose a dungeon boss for arena tactics and phase changes. Region bosses list attack patterns and portal chances. The icons link directly to its relics.</p>'
+ if(k==='dungeons')before='<p>Every dungeon has its own trick on the way to the boss. More skulls mean a harder fight.</p>'
+ if(k==='bosses')before='<p>Know your enemy. Choose a boss for tactics and drops, or an icon to see the relic you’re after.</p>'
  }else if(k==='pets')before=petIntro()
- else if(k==='quests')before='<p>Press J to track account objectives. Complete them in any order. Bounties pay once.</p>'
- else if(k==='classes')before='<p>Choose a class for unlocks, starting gear, stat caps and compatible equipment.</p>'
+ else if(k==='quests')before='<p>New to the realm? Start here. Press J in the game to track your quests, and take them in any order.</p>'
+ else if(k==='classes')before='<p>Pick your next hero. Every class has its own ability on Space, and the gear you find can be shared between them.</p>'
  else if(k==='regions')before='<p>Walk north from the bonfires to the Realm Gate or press M in the Archives to choose any landing.</p>'
  showRelated(k,ids)
  return '<div class="tag">Field guide</div><h1>'+label(k)+'</h1>'+before
@@ -302,7 +320,7 @@ function render(){
 }
 const best=g=>Math.min(...lists[g].map(i=>rank(g,i)))
 let results=join(keys(lists).sort((a,b)=>best(a)-best(b)),g=>{
- let ids=lists[g].filter(i=>{let x=data[g][i];return [x.name,x.title,x.hint,x.type_label,x.role,x.subtitle,x.lines?.join(' '),x.goal?.flat(2).join(' '),x.deeds?.join(' '),x.desc,x.text,i.replaceAll('_',' ')].join(' ').toLowerCase().includes(q)})
+ let ids=lists[g].filter(i=>{let x=data[g][i];return [x.name,x.title,x.hint,x.type_label,x.role,x.subtitle,x.lines,x.goal,x.deeds,x.desc,x.ability,x.text,i.replaceAll('_',' ')].flat(3).join(' ').toLowerCase().includes(q)})
  ids.sort((a,b)=>rank(g,a)-rank(g,b))
  return ids.length?heading(label(g)+' · '+ids.length)+cards(g,ids):''
  })

@@ -34,7 +34,8 @@ for (const [id, dungeon] of Object.entries(db.dungeons))
     return { ...view, pic }
   })
 
-freshDir('assets/img/classes')
+// Portraits of retired classes stay: the roadmap still shows them.
+mkdirSync(join(root, 'assets/img/classes'), { recursive: true })
 for (const [id, c] of Object.entries(db.classes)) savePng(c.pic, `assets/img/classes/${id}.png`)
 
 // Test-only enemies stay out of the public wiki.

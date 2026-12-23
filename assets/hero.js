@@ -2,8 +2,8 @@
 {
   const canvas = document.querySelector('.hero canvas'), c = canvas.getContext('2d')
   const still = matchMedia('(prefers-reduced-motion:reduce)')
-  const heroes = ['plague_doctor', 'longbowman', 'legionary', 'capsarius', 'fusilier', 'templar', 'eagle_warrior',
-    'falconer', 'drummer', 'grenadier', 'arbalist', 'peltast'].map(id => {
+  const heroes = ['plague_doctor', 'longbowman', 'samurai', 'capsarius', 'fusilier', 'templar', 'mamluk',
+    'falconer', 'drummer', 'grenadier', 'arbalist', 'shinobi', 'raider', 'janissary', 'cossack', 'teppo_gunner'].map(id => {
     const img = new Image()
     img.onload = () => paint()
     img.src = `assets/img/classes/${id}.png`

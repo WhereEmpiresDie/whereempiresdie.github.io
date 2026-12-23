@@ -3,41 +3,193 @@
   "next": [],
   "later": [
     {
-      "title": "New factions",
-      "text": "Rome, Egypt, the Mongols and the Aztecs are the front-runners to join the realm.",
-      "id": "new-factions",
+      "id": "new-regions-classes",
+      "title": "New regions and classes",
+      "text": "Four new classes, three dungeons and a siege in every region. Where should we go first?",
       "options": [
         {
-          "id": "faction-rome",
-          "title": "Rome"
+          "id": "region-mediterranean",
+          "title": "The Ancient Mediterranean",
+          "theme": "Rome, Greece, Carthage and Persia",
+          "siege": "Siege of Carthage, 146 BC",
+          "dungeons": [
+            "The Colosseum",
+            "Labyrinth of Knossos",
+            "Catacombs of Rome"
+          ],
+          "landscape": "regions/mediterranean.png",
+          "classes": [
+            {
+              "name": "Legionary",
+              "portrait": "../assets/img/classes/legionary.png",
+              "ability": "Raise your scutum and stop every shot from the front."
+            },
+            {
+              "name": "Peltast",
+              "portrait": "../assets/img/classes/peltast.png",
+              "ability": "Throw a piercing javelin that slows pursuers."
+            },
+            {
+              "name": "Persian Immortal",
+              "portrait": "regions/persian-immortal.png",
+              "ability": "Summon a formation of archers."
+            },
+            {
+              "name": "Oracle",
+              "portrait": "regions/oracle.png",
+              "ability": "Reveal enemy weaknesses and empower allies."
+            }
+          ]
         },
         {
-          "id": "faction-egypt",
-          "title": "Egypt"
+          "id": "region-americas",
+          "title": "The New World",
+          "theme": "Aztec and Incan cities, Spanish expeditions and the colonial frontier",
+          "siege": "Siege of Tenochtitlan, 1521",
+          "dungeons": [
+            "Temple of the Sun",
+            "Sunken Cenote",
+            "Spanish Treasure Galleon"
+          ],
+          "landscape": "regions/americas.png",
+          "classes": [
+            {
+              "name": "Eagle Warrior",
+              "portrait": "../assets/img/classes/eagle_warrior.png",
+              "ability": "Leap into a group and deliver a sweeping strike."
+            },
+            {
+              "name": "Conquistador",
+              "portrait": "regions/conquistador.png",
+              "ability": "March straight through incoming fire."
+            },
+            {
+              "name": "Incan Slinger",
+              "portrait": "regions/incan-slinger.png",
+              "ability": "Stun a dangerous enemy with a heavy stone."
+            },
+            {
+              "name": "Jaguar Priest",
+              "portrait": "regions/jaguar-priest.png"
+            }
+          ]
         },
         {
-          "id": "faction-mongols",
-          "title": "Mongols"
+          "id": "region-steppe",
+          "title": "The Eastern Steppe",
+          "theme": "Mongolia, China and the Silk Road",
+          "siege": "Siege of Xiangyang, 1267–1273",
+          "dungeons": [
+            "Silk Road Caravan",
+            "Terracotta Vault",
+            "Imperial Palace"
+          ],
+          "landscape": "regions/steppe.png",
+          "classes": [
+            {
+              "name": "Mongol Horse Archer",
+              "portrait": "regions/mongol-horse-archer.png",
+              "ability": "Loose a barrage of arrows at full gallop."
+            },
+            {
+              "name": "Imperial Guardsman",
+              "portrait": "regions/imperial-guardsman.png",
+              "ability": "Sweep a wide arc with a polearm."
+            },
+            {
+              "name": "Fire Lancer",
+              "portrait": "regions/fire-lancer.png",
+              "ability": "Unleash a cone of flame."
+            },
+            {
+              "name": "Alchemist",
+              "portrait": "regions/alchemist.png",
+              "ability": "Turn the ground against your enemies with elemental hazards."
+            }
+          ]
         },
         {
-          "id": "faction-aztecs",
-          "title": "Aztecs"
+          "id": "region-africa",
+          "title": "The African Kingdoms",
+          "theme": "Southern Africa, West African empires and colonial conflicts",
+          "siege": "Rorke’s Drift, 1879",
+          "dungeons": [
+            "Gold Mines",
+            "Royal Enclosure",
+            "Colonial Fort"
+          ],
+          "landscape": "regions/africa.png",
+          "classes": [
+            {
+              "name": "Zulu Warrior",
+              "portrait": "regions/zulu-warrior.png",
+              "ability": "Lead a shield charge through a group."
+            },
+            {
+              "name": "Nubian Archer",
+              "portrait": "regions/nubian-archer.png",
+              "ability": "Fire poisoned arrows."
+            },
+            {
+              "name": "Askari",
+              "portrait": "regions/askari.png",
+              "ability": "Pin enemies down with precise rifle fire."
+            },
+            {
+              "name": "Diviner",
+              "portrait": "regions/diviner.png"
+            }
+          ]
+        },
+        {
+          "id": "region-egypt",
+          "title": "Ancient Egypt",
+          "theme": "The Nile floodplain, the temples of Thebes and the western desert",
+          "siege": "Siege of Memphis",
+          "dungeons": [
+            "The Sunken Temple",
+            "Valley of the Kings",
+            "The Great Pyramid"
+          ],
+          "landscape": "regions/egypt.png",
+          "classes": [
+            {
+              "name": "Medjay",
+              "portrait": "regions/medjay.png",
+              "ability": "Hook an enemy with a curved blade and pull it close."
+            },
+            {
+              "name": "Nile Archer",
+              "portrait": "regions/nile-archer.png",
+              "ability": "Pin a line of enemies with a volley of reed arrows."
+            },
+            {
+              "name": "Sun Priest",
+              "portrait": "regions/sun-priest.png",
+              "ability": "Call down a sunbeam that follows a marked enemy."
+            },
+            {
+              "name": "Chariot Guard",
+              "portrait": "regions/chariot-guard.png",
+              "ability": "Brace behind a shield and strike back with a spear."
+            }
+          ]
         }
       ]
     },
     {
       "title": "Horses",
-      "text": "We’re considering horses you can ride across the realm.",
+      "text": "Saddle up and ride across the realm.",
       "id": "horses"
     },
     {
       "title": "Boats and sea battles",
-      "text": "We’d like to take the fighting out onto the water, with boats to sail and enemies to meet at sea.",
+      "text": "Take the fight out onto the water, with boats to sail and enemies to sink.",
       "id": "sea-battles"
     },
     {
       "title": "Destructible settlements",
-      "text": "Another idea is big settlements that you can tear down as you fight through them.",
+      "text": "Storm big settlements and tear them down as you fight through them.",
       "id": "destructible-settlements"
     }
   ]

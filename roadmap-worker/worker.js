@@ -1,19 +1,38 @@
 import { DurableObject } from 'cloudflare:workers'
 import stages from '../roadmap/roadmap.json'
 
-const ids = new Set(Object.values(stages).flat().flatMap(item =>
-  [item.id, ...(item.options || []).map(option => option.id)]))
+const parents = new Map()
+const children = new Map()
+for (const { id, options = [] } of Object.values(stages).flat()) {
+  children.set(id, options.map(option => option.id))
+  for (const option of options) parents.set(option.id, id)
+}
+const ids = new Set([...children.keys(), ...parents.keys()])
 
 export class Poll extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env)
     this.sql = ctx.storage.sql
     this.sql.exec('CREATE TABLE IF NOT EXISTS votes (item TEXT, voter TEXT, PRIMARY KEY(item, voter))')
+    // Include votes cast before options automatically selected their parent.
+    if (!ctx.storage.kv.get('linkedVotes')) {
+      ctx.storage.transactionSync(() => {
+        for (const [option, parent] of parents) {
+          this.sql.exec('INSERT OR IGNORE INTO votes SELECT ?, voter FROM votes WHERE item = ?', parent, option)
+        }
+        ctx.storage.kv.put('linkedVotes', true)
+      })
+    }
   }
 
   tally(voter, method, id) {
-    if (method === 'PUT') this.sql.exec('INSERT OR IGNORE INTO votes VALUES (?, ?)', id, voter)
-    if (method === 'DELETE') this.sql.exec('DELETE FROM votes WHERE item = ? AND voter = ?', id, voter)
+    if (method === 'PUT') {
+      this.sql.exec('INSERT OR IGNORE INTO votes VALUES (?, ?), (?, ?)', id, voter, parents.get(id) ?? id, voter)
+    } else if (method === 'DELETE') {
+      const targets = [id, ...(children.get(id) || [])]
+      const placeholders = targets.map(() => '?').join(',')
+      this.sql.exec(`DELETE FROM votes WHERE voter = ? AND item IN (${placeholders})`, voter, ...targets)
+    }
     const results = Object.fromEntries([...ids].map(key => [key, { count: 0, voted: false }]))
     for (const row of this.sql.exec('SELECT item, COUNT(*) AS total, MAX(voter = ?) AS mine FROM votes GROUP BY item', voter)) {
       if (ids.has(row.item)) results[row.item] = { count: row.total, voted: !!row.mine }

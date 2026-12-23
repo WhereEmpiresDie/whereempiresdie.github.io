@@ -15,8 +15,41 @@ function voteButton(item, option = false) {
   return button
 }
 
+function regionCard(region) {
+  const card = document.createElement('article')
+  card.innerHTML = `
+    <img class="landscape" alt="">
+    <div class="region-body">
+      <h4></h4>
+      <p class="theme"></p>
+      <div class="region-classes"></div>
+      <div class="destination">
+        <p><b>Dungeons</b> <span></span></p>
+        <p><b>Siege</b> <span></span></p>
+      </div>
+    </div>`
+  card.querySelector('.landscape').src = region.landscape
+  card.querySelector('h4').textContent = region.title
+  card.querySelector('.theme').textContent = region.theme
+  const [dungeons, siege] = card.querySelectorAll('.destination span')
+  dungeons.textContent = region.dungeons.join(' · ')
+  siege.textContent = region.siege
+  for (const hero of region.classes) {
+    const row = document.createElement('div')
+    row.className = 'hero-row'
+    row.innerHTML = '<img alt=""><div><strong></strong><small></small></div>'
+    row.querySelector('img').src = hero.portrait
+    row.querySelector('strong').textContent = hero.name
+    row.querySelector('small').textContent = hero.ability || ''
+    card.querySelector('.region-classes').append(row)
+  }
+  card.querySelector('.region-body').append(voteButton(region))
+  return card
+}
+
 function feature(item) {
   const li = document.createElement('li')
+  li.id = item.id
   const description = document.createElement('div')
   const title = document.createElement('h3')
   title.textContent = item.title
@@ -29,10 +62,11 @@ function feature(item) {
   li.append(description, voteButton(item))
   if (item.options?.length) {
     const options = document.createElement('div')
-    options.className = 'options'
+    const regions = item.options.every(choice => choice.classes)
+    options.className = regions ? 'regions' : 'options'
     options.setAttribute('role', 'group')
     options.setAttribute('aria-label', item.title)
-    options.append(...item.options.map(choice => voteButton(choice, true)))
+    options.append(...item.options.map(choice => regions ? regionCard(choice) : voteButton(choice, true)))
     li.append(options)
   }
   return li
@@ -54,13 +88,12 @@ async function update(method = 'GET', id = '') {
       button.hidden = false
       button.disabled = false
       button.setAttribute('aria-pressed', result.voted)
-      button.firstChild.data = (result.voted ? '✓ ' : '') + (option ? item.title : result.voted ? 'Voted' : 'Vote')
+      button.firstChild.data = (result.voted ? '✓ ' : '') + (option ? item.title : result.voted ? 'Voted' : item.classes ? 'Vote for this region' : 'Vote')
       count.textContent = result.count
       button.setAttribute('aria-label', 'Vote for ' + item.title + ', ' + result.count + (result.count === 1 ? ' vote' : ' votes'))
     }
     document.querySelector('#instructions').hidden = false
   } catch {
-    if (!document.querySelector('.roadmap-stages button:not([hidden])')) return
     const retry = document.createElement('button')
     retry.textContent = 'Reload votes'
     retry.onclick = () => update()
@@ -70,7 +103,7 @@ async function update(method = 'GET', id = '') {
 }
 
 async function load() {
-  const response = await fetch('roadmap.json?v=2', { cache: 'no-cache' })
+  const response = await fetch('roadmap.json?v=5', { cache: 'no-cache' })
   const stages = await response.json()
   for (const section of document.querySelectorAll('.roadmap-stages details')) {
     const items = stages[section.id]
@@ -80,6 +113,7 @@ async function load() {
     else list.innerHTML = '<li class="none">Nothing posted yet.</li>'
   }
   status.textContent = ''
+  document.getElementById(location.hash.slice(1))?.scrollIntoView()
   if (buttons.size) await update()
 }
 

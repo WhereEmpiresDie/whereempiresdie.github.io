@@ -1,0 +1,19 @@
+.roadmap-stages .regions{grid-column:1/-1;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.regions article{display:flex;flex-direction:column;background:var(--night);border:1px solid #f3e3c433;line-height:1.3}
+.regions .landscape{width:100%;height:clamp(105px,12vw,165px);object-fit:cover;object-position:50% 30%}
+.regions .region-body{display:flex;flex-direction:column;flex:1;padding:18px;gap:10px}
+.regions h4{margin:0;font:700 26px/1.1 var(--head)}
+.regions .region-classes{margin-block:6px;display:grid;gap:10px}
+.regions .hero-row{display:flex;align-items:center;gap:12px}
+.regions .hero-row img{flex:none;width:48px;height:48px}
+.regions .hero-row strong{display:block;color:var(--paper)}
+.regions .hero-row small{display:block;color:var(--soft);font-size:16px}
+.regions .destination{margin-top:auto;border-top:1px solid #f3e3c433;padding-top:12px;font-size:16px}
+.regions .destination b{color:var(--glow);margin-right:5px}
+.regions .destination p+p{margin-top:5px}
+.regions button{width:100%;margin-top:4px}
+@media(max-width:850px){.roadmap-stages .regions{grid-template-columns:1fr}}
+@media(min-width:851px){
+  .regions article:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:40% 1fr}
+  .regions article:last-child:nth-child(odd) .landscape{width:100%;height:100%;object-position:center}
+}

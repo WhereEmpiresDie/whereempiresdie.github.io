@@ -26,7 +26,7 @@ Add posts to `devlog/posts.json`. `image` and `imageAlt` are optional, and each 
 ## Roadmap
 Add items to `now`, `next` or `later` in `roadmap/roadmap.json`. Each feature and each entry in its optional `options` list needs a unique, permanent URL-safe `id` and a `title`. Keep IDs when moving or renaming ideas so their votes carry over. Feature descriptions go in `text`.
 
-Voting uses a separate Cloudflare Worker at votes.whereempiresdie.com. Its SQLite Durable Object stores one vote per idea per anonymous browser cookie. Anyone can toggle multiple ideas independently. Clearing cookies or switching browsers gives a visitor a new identity.
+Voting uses a separate Cloudflare Worker at votes.whereempiresdie.com. Its SQLite Durable Object stores one vote per idea per anonymous browser cookie. Selecting an option also votes for its parent feature. Removing a feature vote clears all its options for that voter. Removing an individual option leaves the feature selected. Clearing cookies or switching browsers gives a visitor a new identity.
 
 For local voting, run `python3 -m http.server 8000` here and `npx wrangler dev --local` in `roadmap-worker/`. Open http://127.0.0.1:8000/roadmap/. Run `node roadmap-worker/test.mjs` to check the local API.
 
